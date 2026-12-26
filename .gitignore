@@ -8,6 +8,8 @@ Release/
 
 # VS Code
 .vscode/
+.scvd
+.json
 
 # Logs
 *.log
@@ -16,6 +18,9 @@ Release/
 *.uvguix
 *.uvoptx
 *.uvprojx.user
+*.uvguix.*
+*.uvgui.*
+*.uvopt
 Listings/
 Objects/
 RTE/
@@ -40,3 +45,8 @@ RTE/
 # OS
 .DS_Store
 Thumbs.db
+
+
+# Temporary and backup files
+*.bak
+*.tmp
