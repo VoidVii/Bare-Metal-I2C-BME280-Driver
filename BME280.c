@@ -29,7 +29,7 @@ static int32_t BME280_Temp_Comp(void)
 
 	uint8_t dig_T_Bytes = sizeof(dig_T_Buffer);
 	
-	int32_t bus_Status = I2C_ReadBurst(I2C_0, BME280_ADDR, BME280_REG__DIG_T1, dig_T_Buffer, dig_T_Bytes);
+	int32_t bus_Status = I2C_Read(I2C_0, BME280_ADDR, BME280_REG__DIG_T1, dig_T_Buffer, dig_T_Bytes);
 	
 	if(bus_Status != I2C_OK)
 	{
@@ -130,7 +130,7 @@ static int32_t BME280_compensate_T(int32_t adc_T)
 int32_t BME280_Temp(void)
 {
 	uint8_t temp_Bytes = sizeof(temp_Buffer);
-	int32_t status_read = I2C_ReadBurst(I2C_0, BME280_ADDR, BME280_MSB_T, temp_Buffer, temp_Bytes);
+	int32_t status_read = I2C_Read(I2C_0, BME280_ADDR, BME280_MSB_T, temp_Buffer, temp_Bytes);
 	
 	if(status_read != I2C_OK)
 	{		

@@ -7,7 +7,7 @@
 /* Array for module selection */
 extern uint32_t I2C_Base[];
 
-#define I2C_TIMEOUT_MS	2U /* Timeout in milliseconds */
+#define I2C_TIMEOUT_MS	35U /* Timeout in milliseconds */
 
 
 /*==============================================================================*/
@@ -24,6 +24,7 @@ extern uint32_t I2C_Base[];
 
 /* START and STOP Conditions - STOP=1, START=1, and RUN=1 */
 #define START_RUN		0x03U
+#define STOP			0x04U
 #define RUN_STOP		0x05U
 #define START_RUN_STOP	0x07U
 #define START_RUN_ACK	0x0BU
@@ -57,6 +58,8 @@ extern uint32_t I2C_Base[];
 #define I2C_E_SCL_LOW	-10 	/**< SCL is low - slave is holding the bus */
 #define I2C_E_NOT_INIT	-11	/**< I2C module not initialized */
 #define I2C_E_MODULE 	-12 /**< No valid modul selection */
+#define I2C_E_UNKNOWN 	-13 /**< Unknown Error - unedefiend */
+#define I2C_E_BUSY		-14 /**< Controller BUSY bit = 1 - Bus is busy - other mcs bit are invalid */
 
 /* All Bus-Communication Errors  */
 #define I2C_MCS_ALL_ERRORS (I2C_MCS_ARBLST | I2C_MCS_ERROR | I2C_MCS_ADRACK | I2C_MCS_DATACK | I2C_MCS_CLKTO)
@@ -96,13 +99,14 @@ extern uint32_t I2C_Base[];
 #define I2C_MTPR_OFFSET		0x00CU /* I2C Master Timer Period */
 #define I2C_MCR_OFFSET		0x020U /* I2C Master Configuration */
 #define I2C_MBMON_OFFSET	0x02CU /* I2C Master Bus Monitor  */
-
+#define I2C_MCLKOCNT_OFFSET	0x024U /* I2C Master Clock Low Timeout Count */
+#define I2C_CLKTO_CNT		0xFFU  /* oberen 8 Bit des 12-Bit-Zaehlers, Maximalwert */
 
 /*==============================================================================*/
 
 /* I2C Master Bus Monitor (I2CMBMON) bits */
-#define I2C_SDA_PIN		1U /* I2C-SDA Pin in I2CMBMON*/
-#define I2C_SCL_PIN		0U /* I2C-SCL Pin in I2CMBMON */
+#define I2CMBMON_SDA_PIN		1U /* I2C-SDA Pin in I2CMBMON*/
+#define I2CMBMON_SCL_PIN		0U /* I2C-SCL Pin in I2CMBMON */
 
 /*==============================================================================
  *                                FUNCTION PROTOTYPES
@@ -110,7 +114,6 @@ extern uint32_t I2C_Base[];
 
 /**< Check the status of the I2C bus */
 int32_t I2C_Bus_Status_Check(uint8_t module);
-
 
 /**
 *@brief Initialize the I2C-BUS
@@ -132,7 +135,7 @@ int32_t I2C_Init(uint8_t module, uint8_t port, uint8_t pin_I2CSCL, uint8_t pin_I
 *
 *@note Transfer: ERROR => ARBLST | ERROR | ADRACK | DATACK | LKTO
 */
-int32_t I2C_Bus_Busy_Wait(volatile uint32_t* mcs);
+int32_t I2C_Bus_Busy_Wait(volatile uint32_t* mcs, uint8_t stop_request);
 
 /*==============================================================================*/
 /**
@@ -153,19 +156,7 @@ int32_t I2C_Status_Handler(uint8_t module, int32_t I2C_Status_Read);
 *
 *@return	Returns specific Error-Code if an error accures 
 */
-int32_t I2C_WriteReg(uint8_t module, uint8_t devSlave, uint8_t reg, uint8_t data);
-
-/*==============================================================================*/
-/**
-*@brief Read from slave data in a register
-*
-*@param module 		Used I2C - module (0-3)
-*@param devSlave	Slave device address (7-bit)
-*@param reg 		Slave device register to writ to
-*
-*@return	Returns specific Error-Code if an error accures 
-*/
-int32_t I2C_ReadReg(uint8_t module, uint8_t devSlave, uint8_t reg , uint8_t* data);
+int32_t I2C_Write(uint8_t module, uint8_t devSlave, uint8_t reg, uint8_t data);
 
 /*==============================================================================*/
 /**
@@ -173,13 +164,21 @@ int32_t I2C_ReadReg(uint8_t module, uint8_t devSlave, uint8_t reg , uint8_t* dat
 *
 *@param module 		Used I2C - module (0-3)
 *@param devSlave	Slave device address (7-bit)
-*@param reg 		Slave device register to read from
+*@param reg 		  Slave device register to read from
 *@param buffer		Buffer to store read data bytes 
-*@param len			How many registers to read 
+*@param len				How many registers to read 
 *
 *@return	Returns the data from the slave data-registers or errors
 */
-int32_t I2C_ReadBurst(uint8_t module, uint8_t devSlave, uint8_t reg, uint8_t* buffer, uint8_t len);
+int32_t I2C_Read(uint8_t module, uint8_t devSlave, uint8_t reg, uint8_t* buffer, uint8_t len);
+
+
+/**
+*@brief 	Trigger the reset of the I2C-Module (0-3)
+*@param 	module 			Used I2C - module (0-3) 
+*@@return Succsess: I2C_OK |	Fail: I2C_E_TIMEOUT
+*/
+int32_t I2C_Module_Reset(uint8_t module);
 
 /*==============================================================================*/
 #endif // I2C_H_

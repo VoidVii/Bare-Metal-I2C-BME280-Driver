@@ -36,16 +36,14 @@ int main(void) {
     {
 			
 			int32_t Temperature = BME280_Temp();
-			if (Temperature >= 29)
+			if (Temperature >= 21)
 			{
-				GPIO_WritePin(GPIO_PORTF, GREEN_LED, ON);
+				GPIO_WritePin(GPIO_PORTF, RED_LED, ON);
 			}
 			else 
 			{
-				GPIO_WritePin(GPIO_PORTF, GREEN_LED, OFF);
+				GPIO_WritePin(GPIO_PORTF, RED_LED, OFF);
 			}
-			SysTick_Delay(2000U);	
-//			for (uint32_t i = 0U; i <= 12000; i++)
-//			{}
+			SysTick_Delay(1000U);	
     }  
 }
